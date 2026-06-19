@@ -11,13 +11,27 @@ import Footer from '../components/Footer';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const registrationSchema = z.object({
-  studentName: z.string().min(1, 'Student Name is required'),
-  age: z.string().optional(),
-  grade: z.string().optional(),
-  parentName: z.string().min(1, "Parent's Name is required"),
-  phone: z.string().regex(/^\d{10}$/, 'Phone number must be exactly 10 digits'),
-  email: z.string().email('Please enter a valid email address'),
-  address: z.string().optional(),
+  studentName: z.string().min(2, "Student Name is required"),
+
+  age: z
+    .string()
+    .min(1, "Age is required")
+    .refine((val) => Number(val) >= 8 && Number(val) <= 14, {
+      message: "Age must be between 8 and 14 years",
+    }),
+
+  grade: z.string().min(1, "Grade is required"),
+
+  parentName: z.string().min(2, "Parent Name is required"),
+
+  phone: z.string().regex(
+    /^\d{10}$/,
+    "Phone number must be exactly 10 digits"
+  ),
+
+  email: z.string().email("Please enter a valid email"),
+
+  address: z.string().min(5, "Address is required"),
 });
 
 type RegistrationFormData = z.infer<typeof registrationSchema>;
@@ -49,10 +63,14 @@ export const RegisterPage: React.FC = () => {
 
     try {
       const response = await axios.post(`${API_URL}/api/enquiry`, {
-        name: data.studentName,
-        email: data.email,
-        phone: data.phone,
-      });
+  studentName: data.studentName,
+  age: Number(data.age),
+  grade: data.grade,
+  parentName: data.parentName,
+  email: data.email,
+  phone: data.phone,
+  address: data.address,
+});
 
       if (response.data.success) {
         toast.success(response.data.message || 'Registration submitted successfully!', { id: toastId });

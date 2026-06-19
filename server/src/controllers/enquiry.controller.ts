@@ -8,24 +8,39 @@ export const createEnquiry = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    // Validate request body
-    const validationResult = enquiryCreateSchema.safeParse(req.body);
+    const validationResult = enquiryCreateSchema.safeParse(
+      req.body
+    );
+
     if (!validationResult.success) {
       res.status(400).json({
         success: false,
-        message: validationResult.error.issues[0]?.message || 'Validation error',
+        message:
+          validationResult.error.issues[0]?.message ||
+          'Validation error',
         errors: validationResult.error.format(),
       });
       return;
     }
 
-    const { name, email, phone } = validationResult.data;
-
-    // Save to MongoDB
-    const newEnquiry = new Enquiry({
-      name,
+    const {
+      studentName,
+      age,
+      grade,
+      parentName,
       email,
       phone,
+      address,
+    } = validationResult.data;
+
+    const newEnquiry = new Enquiry({
+      studentName,
+      age,
+      grade,
+      parentName,
+      email,
+      phone,
+      address,
     });
 
     await newEnquiry.save();
